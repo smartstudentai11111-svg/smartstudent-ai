@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SmartStudent AI - academic workspace with retrieval-first search</title>
+  <meta name="description" content="Manage courses, assignments, exams and study notes, and search your academic documents with keyword, BM25, semantic and hybrid retrieval." />
+  <link rel="stylesheet" href="/css/styles.css?v=20261208" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261208" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png?v=20261208" />
+</head>
+<body>
+  <div id="app-banner" class="app-banner" hidden></div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="/assets/logo-mark.webp?v=20261208" alt="" /></div>
+        <div class="brand-text">
+          <strong>SmartStudent AI</strong>
+          <span data-i18n="Retrieval-first study workspace">Retrieval-first study workspace</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <a class="nav-item" href="#/dashboard" data-view="dashboard">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+          <span data-i18n="Dashboard">Dashboard</span>
+        </a>
+        <a class="nav-item" href="#/search" data-view="search">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <span data-i18n="Smart search">Smart search</span>
+        </a>
+        <a class="nav-item" href="#/assistant" data-view="assistant">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M9 12.5h.01M15 12.5h.01M9.5 16h5"/><path d="M12 7V4"/></svg>
+          <span data-i18n="AI assistant">AI assistant</span>
+        </a>
+        <a class="nav-item" href="#/documents" data-view="documents">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>
+          <span data-i18n="Documents">Documents</span>
+        </a>
+        <a class="nav-item" href="#/community" data-view="community">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h16v12H7l-3 3V4z"/><path d="M8 8h8M8 11h5"/></svg>
+          <span data-i18n="Community">Community</span>
+        </a>
+        <a class="nav-item" href="#/tasks" data-view="tasks">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><path d="m17 16 2 2 3-4"/></svg>
+          <span data-i18n="Tasks">Tasks</span>
+        </a>
+        <a class="nav-item" href="#/account" data-view="account">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c1.4-3.6 4.2-5.3 7.5-5.3S18.1 16.4 19.5 20"/></svg>
+          <span data-i18n="Your account">Your account</span>
+        </a>
+        <a class="nav-item" href="#/research" data-view="research">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span data-i18n="Research">Research</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer" id="system-status">
+        <div class="status-line"><span class="dot" id="semantic-dot"></span><span id="semantic-status" data-i18n="Connecting...">Connecting...</span></div>
+        <div id="index-status" style="margin-top:6px" data-i18n="Index not loaded">Index not loaded</div>
+
+        <div class="account-box" id="account-box">
+          <div class="account-name" id="account-name"></div>
+          <div class="account-email" id="account-email"></div>
+          <div class="account-actions">
+            <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch language">العربية</button>
+            <button class="logout-btn" id="logout" type="button" data-i18n="Sign out">Sign out</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="view" tabindex="-1">
+      <div class="skeleton" style="height:120px"></div>
+    </main>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toasts" aria-live="polite"></div>
+
+  <noscript>
+    <p style="padding:20px">SmartStudent AI needs JavaScript for search and document management.</p>
+  </noscript>
+  <script type="module" src="/js/app.js?v=20261212"></script>
+</body>
+</html>

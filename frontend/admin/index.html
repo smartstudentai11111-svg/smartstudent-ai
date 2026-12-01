@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>لوحة الإدارة | SmartStudent AI</title>
+  <link rel="stylesheet" href="/admin/admin.css?v=20261208" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261208" />
+</head>
+<body>
+  <div id="login" class="login-wrap" hidden>
+    <form class="login-card" id="login-form">
+      <div class="brand">
+        <div class="mark"><img src="/assets/logo-mark.webp?v=20261208" alt="" /></div>
+        <div>
+          <strong>لوحة إدارة SmartStudent AI</strong>
+          <span>للمشرفين المعتمدين فقط</span>
+        </div>
+      </div>
+      <label for="login-email">البريد الإلكتروني</label>
+      <input class="input" id="login-email" type="email" required autocomplete="username" />
+      <label for="login-password">كلمة المرور</label>
+      <input class="input" id="login-password" type="password" required autocomplete="current-password" />
+      <div class="notice err" id="login-error" hidden></div>
+      <button class="btn primary" type="submit" id="login-submit">دخول</button>
+      <p class="hint">لا يوجد تسجيل حساب هنا. الحسابات تُنشأ من صاحب الحساب الأساسي فقط.</p>
+    </form>
+  </div>
+
+  <div id="shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark"><img src="/assets/logo-mark.webp?v=20261208" alt="" /></div>
+        <div>
+          <strong>لوحة الإدارة</strong>
+          <span id="whoami"></span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn ghost small" href="/">موقع الطلاب</a>
+        <button class="btn small" id="logout" type="button">خروج</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="tabs" id="tabs">
+        <button class="tab active" data-tab="overview">نظرة عامة</button>
+        <button class="tab" data-tab="users">المستخدمون</button>
+        <button class="tab" data-tab="community">المجتمع</button>
+        <button class="tab" data-tab="admins">المشرفون</button>
+        <button class="tab" data-tab="audit">سجل العمليات</button>
+      </nav>
+
+      <main class="content" id="content">
+        <div class="skeleton"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+  <script src="/admin/admin.js?v=20261212"></script>
+</body>
+</html>
