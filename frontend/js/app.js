@@ -57,6 +57,14 @@ function shell() {
   return document.querySelector(".app");
 }
 
+// The study links belong to the primary account only; everyone else never sees
+// the entry point in the sidebar.
+function updateOwnerNav(user) {
+  const item = document.querySelector("[data-owner-only]");
+  if (!item) return;
+  item.style.display = user?.role === "owner" ? "" : "none";
+}
+
 function updateAccountBox() {
   const name = document.getElementById("account-name");
   const email = document.getElementById("account-email");
@@ -194,6 +202,7 @@ async function startApp(user) {
   applyTranslations();
   updateLanguageButton();
   updateAccountBox();
+  updateOwnerNav(user);
   renderBanner();
   shell()?.classList.remove("auth-mode");
 
@@ -209,6 +218,7 @@ async function startApp(user) {
 
 function showAuth(nextMode, nextToken) {
   const root = document.getElementById("view");
+  updateOwnerNav(null);
   shell()?.classList.add("auth-mode");
   document.title = `${t("Sign in")} | ${t("SmartStudent AI")}`;
   applyTranslations();

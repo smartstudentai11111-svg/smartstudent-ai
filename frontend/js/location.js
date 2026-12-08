@@ -185,10 +185,29 @@ document.getElementById("create").addEventListener("click", async (event) => {
   loadDetail();
 });
 
-loadLinks();
-if (selected) loadDetail();
-timer = setInterval(() => {
+// Owner (primary account) only, matching the sidebar entry that links here.
+async function guard() {
+  const result = await api("/api/auth/me");
+  const role = result.data?.user?.role;
+  if (!result.ok) {
+    linksBox.innerHTML = '<p class="empty">تحتاج تسجيل دخول. <a href="/">سجّل الدخول</a></p>';
+    return false;
+  }
+  if (role !== "owner") {
+    document.querySelector(".wrap").innerHTML =
+      '<div class="card warn" style="margin-top:40px">هذه الصفحة للحساب الأساسي فقط. <a href="/">رجوع للموقع</a></div>';
+    return false;
+  }
+  return true;
+}
+
+guard().then((allowed) => {
+  if (!allowed) return;
   loadLinks();
   if (selected) loadDetail();
-}, 15000);
+  timer = setInterval(() => {
+    loadLinks();
+    if (selected) loadDetail();
+  }, 15000);
+});
 window.addEventListener("beforeunload", () => clearInterval(timer));
