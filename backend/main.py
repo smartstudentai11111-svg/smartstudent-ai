@@ -30,7 +30,7 @@ from .ai.local_chat import LocalChat
 from .ir.engine import IREngine
 from .routers import admin
 from .routers import auth as auth_router
-from .routers import chat, community, documents, evaluation, search, system, tasks
+from .routers import chat, community, documents, evaluation, location, search, system, tasks
 
 logging.basicConfig(
     level=logging.INFO,
@@ -118,6 +118,7 @@ app.include_router(search.router)
 app.include_router(chat.router)
 app.include_router(community.router)
 app.include_router(evaluation.router)
+app.include_router(location.router)
 
 class NoCacheStaticFiles(StaticFiles):
     """Serve the dashboard with revalidation.

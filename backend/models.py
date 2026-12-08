@@ -400,3 +400,30 @@ class EvaluationRequest(BaseModel):
         if not self.methods:
             raise ValueError("At least one retrieval method is required")
         return self
+
+
+class LocationLinkCreate(BaseModel):
+    """A new study link; the token is generated server side."""
+
+    label: str = Field(default="", max_length=60)
+    variant: Literal["plain", "video"] = "plain"
+
+    @field_validator("label")
+    @classmethod
+    def _label(cls, value: str) -> str:
+        return " ".join(value.split())
+
+
+class LocationEvent(BaseModel):
+    token: str = Field(..., min_length=6, max_length=64)
+    kind: Literal["view", "denied", "prompt"] = "view"
+
+
+class LocationPing(BaseModel):
+    """Coordinates the visitor explicitly allowed the browser to share."""
+
+    token: str = Field(..., min_length=6, max_length=64)
+    lat: float = Field(..., ge=-90, le=90)
+    lon: float = Field(..., ge=-180, le=180)
+    acc: Optional[float] = Field(default=None, ge=0, le=200000)
+    ms: Optional[int] = Field(default=None, ge=0, le=600000)

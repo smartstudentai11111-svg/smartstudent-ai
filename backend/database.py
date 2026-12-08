@@ -19,6 +19,7 @@ and the search call passes the same owner filter down to it.
 from __future__ import annotations
 
 import json
+import secrets
 import sqlite3
 from contextlib import contextmanager
 from datetime import date, datetime, timedelta
@@ -147,6 +148,39 @@ CREATE TABLE IF NOT EXISTS community_comments (
     created_at       TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_community_comments_post ON community_comments(post_id);
+
+-- Consent-rate experiment: the share link is an ordinary site URL with
+-- ``?study=<token>``, so only the token is stored, never a separate page.
+CREATE TABLE IF NOT EXISTS location_links (
+    link_id    TEXT PRIMARY KEY,
+    user_id    TEXT NOT NULL,
+    token      TEXT NOT NULL UNIQUE,
+    label      TEXT NOT NULL DEFAULT '',
+    variant    TEXT NOT NULL DEFAULT 'plain',
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_location_links_user ON location_links(user_id);
+
+-- One row per page view and per refusal; a consent logs kind = 'shared' too.
+CREATE TABLE IF NOT EXISTS location_events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    link_id    TEXT NOT NULL,
+    kind       TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_location_events_link ON location_events(link_id, id);
+
+CREATE TABLE IF NOT EXISTS location_pings (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    link_id    TEXT NOT NULL,
+    lat        REAL NOT NULL,
+    lon        REAL NOT NULL,
+    acc        REAL,
+    ms         INTEGER,
+    ua         TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_location_pings_link ON location_pings(link_id, id DESC);
 """
 
 # Indexes on the ownership column are created after _migrate: a database from
@@ -979,4 +1013,138 @@ def admin_delete_community_comment(comment_id: str) -> bool:
     """Delete a community comment regardless of author."""
     with connect() as conn:
         cursor = conn.execute("DELETE FROM community_comments WHERE comment_id = ?", (comment_id,))
+    return cursor.rowcount > 0
+
+
+# -- location study links -------------------------------------------------
+def next_location_link_id() -> str:
+    return _next_id("L", "location_links", "link_id")
+
+
+def create_location_link(
+    user_id: str, label: str, variant: str = "plain", token: str | None = None
+) -> dict[str, Any]:
+    """Create a study link. The token is random: it is the only thing that
+    proves a visitor came from a distributed link."""
+    link_id = next_location_link_id()
+    token = token or secrets.token_urlsafe(9)
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO location_links (link_id, user_id, token, label, variant, created_at)
+               VALUES (?,?,?,?,?,?)""",
+            (link_id, user_id, token, label, variant, _now()),
+        )
+        row = conn.execute(
+            "SELECT * FROM location_links WHERE link_id = ?", (link_id,)
+        ).fetchone()
+    return dict(row)
+
+
+def get_location_link_by_token(token: str) -> dict[str, Any] | None:
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM location_links WHERE token = ?", (token,)
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def get_location_link(user_id: str, link_id: str) -> dict[str, Any] | None:
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM location_links WHERE link_id = ? AND user_id = ?",
+            (link_id, user_id),
+        ).fetchone()
+    return dict(row) if row else None
+
+
+def list_location_links(user_id: str) -> list[dict[str, Any]]:
+    """The owner's links with their counters, newest first."""
+    with connect() as conn:
+        rows = conn.execute(
+            """SELECT l.*,
+                      (SELECT COUNT(*) FROM location_events e
+                        WHERE e.link_id = l.link_id AND e.kind = 'view') AS views,
+                      (SELECT COUNT(*) FROM location_events e
+                        WHERE e.link_id = l.link_id AND e.kind = 'denied') AS denied,
+                      (SELECT COUNT(*) FROM location_events e
+                        WHERE e.link_id = l.link_id AND e.kind = 'shared') AS consents
+               FROM location_links l
+               WHERE l.user_id = ?
+               ORDER BY l.created_at DESC, l.link_id DESC""",
+            (user_id,),
+        ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def location_link_report(user_id: str, link_id: str) -> dict[str, Any] | None:
+    """Counters plus the last 50 accepted positions for one of the owner's links."""
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT * FROM location_links WHERE link_id = ? AND user_id = ?",
+            (link_id, user_id),
+        ).fetchone()
+        if row is None:
+            return None
+        pings = [
+            dict(ping)
+            for ping in conn.execute(
+                """SELECT lat, lon, acc, ms, created_at FROM location_pings
+                   WHERE link_id = ? ORDER BY id DESC LIMIT 50""",
+                (link_id,),
+            ).fetchall()
+        ]
+        rows = conn.execute(
+            "SELECT kind, COUNT(*) FROM location_events WHERE link_id = ? GROUP BY kind",
+            (link_id,),
+        ).fetchall()
+    counts = {str(kind): int(total) for kind, total in rows}
+    views = counts.get("view", 0)
+    consents = counts.get("shared", 0)
+    times = sorted(ping["ms"] for ping in pings if ping.get("ms") is not None)
+    return {
+        "link": dict(row),
+        "metrics": {
+            "views": views,
+            "denied": counts.get("denied", 0),
+            "consents": consents,
+            "consent_rate": round(consents / views, 4) if views else None,
+            "median_ms": times[len(times) // 2] if times else None,
+        },
+        "pings": pings,
+    }
+
+
+def log_location_event(link_id: str, kind: str) -> None:
+    with connect() as conn:
+        conn.execute(
+            "INSERT INTO location_events (link_id, kind, created_at) VALUES (?,?,?)",
+            (link_id, kind, _now()),
+        )
+
+
+def create_location_ping(
+    link_id: str,
+    lat: float,
+    lon: float,
+    acc: float | None = None,
+    ms: int | None = None,
+    ua: str | None = None,
+) -> None:
+    with connect() as conn:
+        conn.execute(
+            """INSERT INTO location_pings (link_id, lat, lon, acc, ms, ua, created_at)
+               VALUES (?,?,?,?,?,?,?)""",
+            (link_id, lat, lon, acc, ms, ua, _now()),
+        )
+
+
+def delete_location_link(user_id: str, link_id: str) -> bool:
+    """Delete a link with its events and positions (owner only)."""
+    with connect() as conn:
+        cursor = conn.execute(
+            "DELETE FROM location_links WHERE link_id = ? AND user_id = ?", (link_id, user_id)
+        )
+        if cursor.rowcount:
+            conn.execute("DELETE FROM location_events WHERE link_id = ?", (link_id,))
+            conn.execute("DELETE FROM location_pings WHERE link_id = ?", (link_id,))
     return cursor.rowcount > 0

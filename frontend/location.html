@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>روابط تجربة الموقع - SmartStudent AI</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=20261208" />
+  <style>
+    :root {
+      --bg: #0b1118; --card: #121a24; --card2: #17212d; --line: #243040;
+      --text: #e8eef7; --muted: #93a3b8; --accent: #38bdf8; --good: #34d399;
+      --warn: #fbbf24; --bad: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; background: var(--bg); color: var(--text); line-height: 1.7;
+      font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    h1 { font-size: 1.35rem; margin: 0; }
+    h2 { font-size: 1rem; margin: 0 0 12px; color: var(--muted); font-weight: 600; }
+    p { margin: 0 0 12px; color: var(--muted); }
+    a { color: var(--accent); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .card.flat { background: var(--card2); }
+    .card.warn { border-color: #4b3a12; background: #241d0c; color: var(--warn); }
+    label { display: block; font-size: .85rem; color: var(--muted); margin-top: 8px; }
+    input, select {
+      width: 100%; font: inherit; color: var(--text); background: #0e1620;
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0 12px;
+    }
+    button {
+      font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 10px;
+      padding: 10px 16px; background: var(--accent); color: #04141f;
+    }
+    button:disabled { opacity: .55; cursor: progress; }
+    button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); font-weight: 600; }
+    button.danger { background: transparent; border: 1px solid #5b2222; color: var(--bad); font-weight: 600; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+    .row > * { flex: 1 1 160px; }
+    .mono {
+      font-family: ui-monospace, Consolas, monospace; font-size: .82rem; direction: ltr; text-align: left;
+      background: #0e1620; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+      word-break: break-all; display: block; margin: 6px 0 10px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+    th, td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-weight: 600; font-size: .8rem; }
+    tr.selected { background: #0f2233; }
+    td.num { font-variant-numeric: tabular-nums; }
+    ul.pings { list-style: none; margin: 0; padding: 0; }
+    ul.pings li { border-top: 1px solid var(--line); padding: 10px 0; font-size: .88rem; color: var(--muted); }
+    ul.pings li:first-child { border-top: 0; }
+    .ltr { direction: ltr; display: inline-block; }
+    small.fine { display: block; color: #64748b; font-size: .78rem; margin-top: 10px; }
+    .empty { color: var(--muted); font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>روابط تجربة الموقع</h1>
+      <a href="/#/dashboard">← رجوع للموقع</a>
+    </header>
+
+    <div class="card">
+      <h2>إنشاء رابط</h2>
+      <p>الرابط يفتح موقعك بشكل طبيعي. المتصفح يسأل الزائر إن كان يسمح بالوصول لموقعه، وما يُحفظ شيء إلا لو وافق.</p>
+      <div class="row">
+        <div style="flex:2 1 240px">
+          <label for="label">اسم الرابط (لك فقط)</label>
+          <input id="label" maxlength="60" placeholder="مجموعة أ - سياق محايد" />
+        </div>
+        <div>
+          <label for="variant">المتغير</label>
+          <select id="variant">
+            <option value="plain">محايد (بدون أي نص إضافي)</option>
+            <option value="video">سياق مقطع</option>
+          </select>
+        </div>
+        <div style="flex:0 0 auto">
+          <button id="create" type="button">إنشاء</button>
+        </div>
+      </div>
+      <div id="created"></div>
+    </div>
+
+    <div class="card">
+      <h2>الروابط والنتائج</h2>
+      <div id="links"><p class="empty">جارٍ التحميل…</p></div>
+    </div>
+
+    <div class="card" id="detail" hidden></div>
+
+    <div class="card flat">
+      <small class="fine">
+        القياس: الزيارات (فتح الصفحة)، الموافقات (المتصفح أعطى موقعًا)، الرفض (الزائر منع الإذن)،
+        نسبة الموافقة = الموافقات ÷ الزيارات، ووسيط الزمن من الفتح حتى الموافقة بالملي ثانية.
+      </small>
+    </div>
+  </div>
+  <script type="module" src="/js/location.js?v=20261208"></script>
+</body>
+</html>
