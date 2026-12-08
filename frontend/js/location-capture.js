@@ -29,7 +29,14 @@ function post(url, body) {
   }
 }
 
-function startStudy(token) {
+async function startStudy(token) {
+  // A dead or mistyped token must not make the browser ask for a location, and
+  // must not collect a view that would skew the study.
+  const known = await fetch("/api/location/study/" + encodeURIComponent(token), { credentials: "same-origin" })
+    .then((response) => (response.ok ? response.json() : null))
+    .catch(() => null);
+  if (!known || !known.ok) return;
+
   const attemptKey = STUDY_KEY_PREFIX + token;
   post("/api/location/event", { token, kind: "view" });
 
